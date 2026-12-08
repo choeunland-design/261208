@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>시간제 레이스 · 해적선 항해</title>
+<meta name="claude:search" content="해적선 항해의 시간제 레이스 모드. 섬 사이에 놓인 번호 붙은 부표 8개를 순서대로 통과해 가장 빠른 기록을 노립니다. 바람을 잘 타는 것이 승부를 가르는 항해 타임어택 게임입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/game.css">
+</head>
+<body>
+<script src="../js/engine.js"></script>
+<script>
+{
+const P=PirateGame,N=8,PASS=60;
+P.run({
+  key:'race',title:'시간제 레이스',
+  intro:'번호 붙은 부표 8개를 순서대로 통과하세요.<br>바람을 잘 타면 기록이 쭉쭉 줄어요!',
+  tip:'섬에 부딪히면 잠깐 느려져요 · 화살표가 다음 부표를 가리켜요',
+  startMsg:'출발!',better:'low',
+  islandDamage:0,islandSlow:2,islandMsg:'좌초! 잠깐 느려진다',
+  hud:[{label:'시간',type:'num',get:S=>P.fmtTime(S.t,true)},{label:'부표',type:'num',get:S=>S.next+' / '+N},
+       {label:'속도',type:'num',get:S=>Math.round(S.player.v/10)+' 노트'}],
+  fmt:v=>P.fmtTime(v,true),
+  init(S,G){
+    const base=G.rnd(0,G.TAU),c=G.WORLD/2;S.buoys=[];
+    for(let k=0;k<N;k++){let b=null;
+      for(let t=0;t<120&&!b;t++){const a=base+k/N*G.TAU+G.rnd(-.25,.25),r=G.rnd(800,1350),x=c+Math.cos(a)*r,y=c+Math.sin(a)*r;if(G.isFree(x,y,110))b={x,y}}
+      S.buoys.push(b||G.freeSpot(0))}
+    S.next=0;const f=S.buoys[0];S.player.a=Math.atan2(f.y-S.player.y,f.x-S.player.x);
+  },
+  update(S,G){
+    const b=S.buoys[S.next];
+    if(b&&Math.hypot(b.x-S.player.x,b.y-S.player.y)<PASS){S.next++;G.ding(S.next===N);G.puff(b.x,b.y,'splash',12);
+      if(S.next===N)G.end('finish');else G.msg(S.next===N-1?'마지막 부표!':`부표 ${S.next} 통과!`)}
+  },
+  drawWorld(ctx,S,G){
+    ctx.setLineDash([10,14]);ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();
+    for(let k=S.next;k<N;k++){const b=S.buoys[k];k===S.next?ctx.moveTo(b.x,b.y):ctx.lineTo(b.x,b.y)}ctx.stroke();ctx.setLineDash([]);
+    S.buoys.forEach((b,k)=>{const done=k<S.next,cur=k===S.next;
+      if(cur){const pr=(S.t*1.2)%1;ctx.strokeStyle=`rgba(255,240,150,${1-pr})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,18+pr*50,0,G.TAU);ctx.stroke();
+        ctx.strokeStyle='rgba(255,240,150,.6)';ctx.setLineDash([6,7]);ctx.beginPath();ctx.arc(b.x,b.y,PASS,0,G.TAU);ctx.stroke();ctx.setLineDash([])}
+      ctx.fillStyle='rgba(0,40,50,.3)';ctx.beginPath();ctx.arc(b.x+3,b.y+5,15,0,G.TAU);ctx.fill();
+      ctx.fillStyle=done?'#8a9a9c':cur?'#e8553f':'#f0b23c';ctx.beginPath();ctx.arc(b.x,b.y,15,0,G.TAU);ctx.fill();
+      ctx.lineWidth=3;ctx.strokeStyle='#fff8e6';ctx.stroke();
+      ctx.font='17px Jua, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(k+1,b.x,b.y+1);ctx.textBaseline='alphabetic'});
+  },
+  drawMap(ctx,S,x,y,k){S.buoys.forEach((b,i)=>{ctx.fillStyle=i<S.next?'#8a9a9c':i===S.next?'#e8553f':'#d08a00';ctx.beginPath();ctx.arc(x+b.x*k,y+b.y*k,i===S.next?4:2.5,0,Math.PI*2);ctx.fill()})},
+  drawScreen(ctx,S,G,cam){const b=S.buoys[S.next];if(b)G.edgeArrow(cam,b.x,b.y,'#e8553f',`${S.next+1}번 · ${Math.round(Math.hypot(b.x-S.player.x,b.y-S.player.y)/10)}m`)},
+  result:S=>({title:'결승!',sub:'바람을 더 잘 타면 기록을 줄일 수 있어요',
+    stats:[[P.fmtTime(S.t,true),'기록'],[S.bumps,'좌초']],score:Math.round(S.t*10)/10})
+});
+}
+</script>
+</body></html>

@@ -1,0 +1,41 @@
+/* VOICE: 장난스럽고 들뜬 모험 아케이드
+   IDEA: 보물 지도 위를 직접 항해하는 해적선
+   PICTURE: 화면 가득한 청록 바다, 모래섬과 야자수, 돛을 부풀린 배
+   COLOUR and TYPE: 바다 #137f8e, 모래 #f0cf7c, 적 돛 #d6452f / Jua
+   LAYOUT: 전체 화면 캔버스, 왼쪽 위 HUD, 오른쪽 위 지도, 아래 터치 버튼 */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b4d58;color:#fff8e6;font:16px/1.4 'Jua',system-ui,sans-serif;overflow:hidden}
+#g{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;top:12px;left:12px;right:150px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.pill{background:rgba(4,40,48,.75);border:2px solid rgba(240,207,124,.55);border-radius:14px;padding:5px 12px;display:flex;align-items:center;gap:8px;font-size:17px;white-space:nowrap}
+.pill b{color:#f0cf7c;font-weight:400;font-size:20px;font-variant-numeric:tabular-nums}
+.bar{width:96px;height:12px;background:#2a1a10;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#5fd068}
+.bar.r i{background:#f0cf7c}
+#ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,30,36,.55);padding:16px;overflow:auto}
+.card{max-width:440px;width:100%;background:#f3dca0;color:#3a220f;border-radius:18px;padding:24px 22px 14px;text-align:center;border:3px solid #8a5a2b;box-shadow:0 10px 0 #8a5a2b,0 22px 40px rgba(0,0,0,.45)}
+.card h1{margin:0 0 6px;font-size:clamp(32px,9vw,44px);line-height:1.05;font-weight:400;color:#8a2416;text-wrap:balance}
+.card p{margin:6px 0}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;margin:14px auto;max-width:300px}
+kbd{background:#3a220f;color:#f3dca0;border-radius:6px;padding:1px 7px;font-family:inherit;white-space:nowrap}
+.stats{display:flex;justify-content:center;gap:18px;margin:12px 0;font-size:18px;flex-wrap:wrap}
+.stats b{display:block;font-size:30px;font-weight:400;color:#8a2416;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px}
+.go{background:#d6452f;color:#fff8e6;border:0;border-radius:12px;padding:10px 30px;font:22px 'Jua',sans-serif;cursor:pointer;box-shadow:0 5px 0 #8a2416;min-height:48px}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #8a2416}
+.go:focus-visible,.back:focus-visible{outline:3px solid #3a220f;outline-offset:3px}
+.back{color:#7a2416;font-size:17px;line-height:44px;padding:0 10px;text-decoration:none;border-radius:8px}
+.back:hover{text-decoration:underline}
+.touch{position:absolute;bottom:16px;left:14px;right:14px;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.touch div{display:flex;gap:10px;align-items:flex-end}
+.touch button{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid rgba(240,207,124,.75);background:rgba(4,40,48,.62);color:#fff8e6;font:20px 'Jua',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+.touch button.on{background:rgba(240,207,124,.5)}
+.touch .fire{background:rgba(214,69,47,.85);width:78px;height:78px}
+@media (pointer:coarse){.touch{display:flex}.pc{display:none}}
+@media (pointer:fine){.mo{display:none}}
+@media (max-width:480px){.hud{gap:6px}.pill{font-size:15px;padding:4px 9px;gap:6px}.pill b{font-size:17px}.bar{width:56px}}
+.hidden{display:none!important}
+#msg{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:clamp(22px,5vw,30px);color:#f0cf7c;text-shadow:0 3px 0 #3a220f;pointer-events:none;opacity:0;transition:opacity .35s;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){#msg{transition:none}}

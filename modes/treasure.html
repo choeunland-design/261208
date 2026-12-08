@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>보물 수집 · 해적선 항해</title>
+<meta name="claude:search" content="해적선 항해의 보물 수집 모드. 적 없이 3분 동안 바다를 누비며 보물상자를 최대한 모으고, 잠깐 나타나는 반짝이는 큰 보물을 쫓아갑니다. 시간 제한 수집 아케이드 게임입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/game.css">
+</head>
+<body>
+<script src="../js/engine.js"></script>
+<script>
+{
+const P=PirateGame,H=P.HUD,LIMIT=180;
+const big=S=>S.loot.find(l=>l.kind==='big');
+P.run({
+  key:'treasure',title:'보물 수집',
+  intro:'적은 없어요. 3분 동안 보물상자를 최대한 모으세요.<br>가끔 나타나는 반짝이는 큰 보물은 +100!',
+  tip:'큰 보물은 20초 뒤 사라져요 · 화살표를 따라가세요',
+  loot:{count:18,repair:.06},
+  hud:[H.gold,{label:'남은 시간',type:'num',get:S=>P.fmtTime(Math.ceil(S.left))},H.hp],
+  fmt:v=>'금화 '+v,
+  init(S,G){S.left=LIMIT;S.bigT=G.rnd(15,25);S.warned=false},
+  update(S,G,dt){
+    S.left-=dt;
+    if(S.left<=10&&!S.warned){S.warned=true;G.msg('10초 남았다!')}
+    if(S.left<=0){S.left=0;G.end('time');return}
+    S.bigT-=dt;
+    if(S.bigT<=0&&!big(S)){const p=G.freeSpot(500);G.spawnLoot(p.x,p.y,'big',20);G.msg('큰 보물이 나타났다!');S.bigT=G.rnd(25,40)}
+  },
+  drawScreen(ctx,S,G,cam){const b=big(S);if(b)G.edgeArrow(cam,b.x,b.y,'#ffe27a','큰 보물')},
+  result:(S,why)=>({title:why==='time'?'시간 종료!':'배가 가라앉았다!',sub:why==='time'?'두둑하게 챙겼나요?':'암초를 조심하세요!',
+    stats:[[S.gold,'금화'],[S.chests,'보물상자'],[S.bigs,'큰 보물']],score:S.gold})
+});
+}
+</script>
+</body></html>

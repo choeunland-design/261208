@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>해전 서바이벌 · 해적선 항해</title>
+<meta name="claude:search" content="해적선 항해의 해전 서바이벌 모드. 점점 늘어나는 적 해적선과 옆구리 대포를 주고받으며 최대한 오래 버티고 금화를 모읍니다. 위에서 내려다보는 아케이드 해전 게임입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/game.css">
+</head>
+<body>
+<script src="../js/engine.js"></script>
+<script>
+{
+const P=PirateGame,H=P.HUD;
+P.run({
+  key:'battle',title:'해전 서바이벌',
+  intro:'적 해적선이 점점 많아지고 강해져요.<br>옆구리 대포로 격침하고 끝까지 버티세요!',
+  tip:'초록 상자는 선체 수리 · 적은 배 옆면을 돌려 쏴요',
+  cannons:true,enemies:true,loot:{count:14,repair:.2},
+  hud:[H.gold,H.hp,H.reload,H.sunk],
+  fmt:v=>'금화 '+v,
+  result:(S)=>({title:'배가 가라앉았다!',
+    stats:[[S.gold,'금화'],[S.sunk,'격침'],[P.fmtTime(S.t),'생존 시간']],score:S.gold})
+});
+}
+</script>
+</body></html>

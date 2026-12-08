@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>해적선 항해</title>
+<meta name="claude:search" content="위에서 내려다보는 해적선 항해 아케이드 게임 모음의 모드 선택 화면. 보물 수집, 해전 서바이벌, 시간제 레이스 세 가지 모드 중 하나를 골라 출항하고 모드별 최고 기록을 확인합니다. 청록 바다 위로 돛배가 지나가는 배너가 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 장난스럽고 들뜬 모험 아케이드
+   IDEA: 항구 게시판에 붙은 세 장의 항해 의뢰서
+   PICTURE: 배들이 지나가는 넓은 청록 바다 배너
+   COLOUR and TYPE: 바다 #137f8e, 깊은 바다 #0b4d58, 양피지 #f3dca0, 돛 #d6452f / Jua
+   LAYOUT: 위 바다 배너와 제목, 아래 카드 3개(좁으면 세로) */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b4d58;color:#fff8e6;font:17px/1.55 'Jua',system-ui,sans-serif;overflow-x:clip}
+.hero{position:relative;height:clamp(260px,44vh,400px);overflow:hidden;background:#137f8e}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ttl{position:absolute;left:0;right:0;bottom:0;padding:0 max(5vw,16px) 26px;background:linear-gradient(transparent,rgba(11,77,88,.85))}
+h1{margin:0;font-size:clamp(40px,9vw,64px);line-height:1.05;font-weight:400;color:#f0cf7c;text-shadow:0 4px 0 #3a220f}
+.ttl p{margin:6px 0 0;font-size:18px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1180px;margin:0 auto;padding:28px max(5vw,16px) 12px}
+.mode{display:flex;flex-direction:column;gap:6px;background:#f3dca0;color:#3a220f;text-decoration:none;border-radius:18px;padding:20px 20px 18px;border:3px solid #8a5a2b;box-shadow:0 8px 0 #8a5a2b;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-4px);box-shadow:0 12px 0 #8a5a2b}
+.mode:focus-visible{outline:4px solid #f0cf7c;outline-offset:4px}
+.tag{align-self:flex-start;background:#0b4d58;color:#f0cf7c;border-radius:999px;padding:2px 12px;font-size:14px}
+.mode h2{margin:4px 0 0;font-size:30px;line-height:1.1;font-weight:400;color:#8a2416}
+.mode p{margin:0;flex:1}
+.rec{margin-top:6px;padding-top:10px;border-top:2px dashed rgba(138,90,43,.5);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rec b{font-weight:400;color:#8a2416;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cta{margin-top:10px;align-self:stretch;text-align:center;background:#d6452f;color:#fff8e6;border-radius:12px;padding:10px;font-size:20px;box-shadow:0 4px 0 #8a2416}
+.help{max-width:1180px;margin:0 auto;padding:18px max(5vw,16px) 40px;color:#bfe3e3}
+.help kbd{background:#06343c;border:1px solid rgba(240,207,124,.5);color:#f0cf7c;border-radius:6px;padding:0 6px;font-family:inherit}
+@media(max-width:820px){.modes{grid-template-columns:minmax(0,1fr);max-width:560px}}
+@media (prefers-reduced-motion:reduce){.mode{transition:none}.mode:hover{transform:none}}
+</style></head>
+<body>
+<header class="hero">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="ttl"><h1>해적선 항해</h1><p>오늘은 어느 바다로 나갈까요? 모드를 골라 출항하세요.</p></div>
+</header>
+<main class="modes">
+  <a class="mode" href="modes/treasure.html">
+    <span class="tag">3분 도전 · 적 없음</span>
+    <h2>보물 수집</h2>
+    <p>제한 시간 안에 바다 곳곳의 보물상자를 최대한 모으세요. 잠깐 나타나는 반짝이는 큰 보물은 +100!</p>
+    <div class="rec"><span>최고 기록</span><b data-key="treasure">기록 없음</b></div>
+    <span class="cta">출항 →</span>
+  </a>
+  <a class="mode" href="modes/battle.html">
+    <span class="tag">끝없는 해전</span>
+    <h2>해전 서바이벌</h2>
+    <p>점점 늘어나는 적 해적선을 옆구리 대포로 격침하며 버티세요. 격침하면 금화 +50.</p>
+    <div class="rec"><span>최고 기록</span><b data-key="battle">기록 없음</b></div>
+    <span class="cta">출항 →</span>
+  </a>
+  <a class="mode" href="modes/race.html">
+    <span class="tag">타임어택</span>
+    <h2>시간제 레이스</h2>
+    <p>번호 붙은 부표 8개를 순서대로 통과하세요. 바람을 잘 타는 사람이 이겨요.</p>
+    <div class="rec"><span>최고 기록</span><b data-key="race">기록 없음</b></div>
+    <span class="cta">출항 →</span>
+  </a>
+</main>
+<p class="help">조작: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>로 항해, <kbd>Space</kbd>로 대포 발사(해전), <kbd>P</kbd>로 일시정지. 휴대폰에서는 화면 아래 버튼으로 조작해요.</p>
+<script src="js/engine.js"></script>
+<script>
+{
+const P=window.PirateGame;
+for(const el of document.querySelectorAll('.rec b')){
+  const k=el.dataset.key;let v=null;
+  try{v=localStorage.getItem('pirate-best-'+k);if(v==null&&k==='battle')v=localStorage.getItem('pirate-best')}catch(e){}
+  if(v!=null&&P)el.textContent=k==='race'?P.fmtTime(+v,true):'금화 '+(+v);
+}
+const cv=document.getElementById('sea'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const resize=()=>{DPR=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)};
+const ro=new ResizeObserver(resize);ro.observe(cv);resize();
+const ships=[{f:.28,sp:46,p:true,o:0},{f:.5,sp:34,p:false,o:.45},{f:.18,sp:28,p:false,o:.75}];
+const isle=[{x:.08,y:.22,r:42},{x:.86,y:.26,r:64}];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0=performance.now();
+function draw(now){
+  const t=still?4:(now-t0)/1000;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#137f8e';ctx.fillRect(0,0,W,H);
+  if(P)P.drawWavesOn(ctx,W,H,t);
+  for(const i of isle){const x=i.x*W,y=i.y*H;
+    ctx.fillStyle='rgba(165,240,222,.5)';ctx.beginPath();ctx.arc(x,y,i.r*1.25,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f0cf7c';ctx.beginPath();ctx.arc(x,y,i.r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#5fae47';ctx.beginPath();ctx.arc(x-4,y-3,i.r*.62,0,Math.PI*2);ctx.fill()}
+  ctx.save();ctx.scale(1.6,1.6);
+  for(const s of ships){const span=W/1.6+160,x=((s.o*span+t*s.sp)%span)-80,y=(s.f*H+Math.sin(t+s.o*9)*6)/1.6;
+    if(P)P.drawShipOn(ctx,{x,y,a:Math.sin(t*.6+s.o*5)*.05,v:120,hp:1,maxHp:1},s.p,t)}
+  ctx.restore();
+  if(!still)requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+}
+</script>
+</body></html>
